@@ -1,5 +1,6 @@
 interface Seller {
   NOMBRES: string
+  CCOSTO?: string | null
 }
 
 export interface BasesI {

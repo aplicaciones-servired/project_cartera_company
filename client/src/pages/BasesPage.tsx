@@ -1,4 +1,4 @@
-import { TableRoot, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Input, Label, Badge, Button, SelectNative } from '../components/ui'
+import { TableRoot, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Input, Label, Badge, Button, SelectNative, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui'
 import { formatValue } from '../utils/funtions'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
@@ -28,6 +28,8 @@ const BasesPage = () => {
   const [draftValues, setDraftValues] = useState<Record<string, string>>({})
   const [updatingCells, setUpdatingCells] = useState<Record<string, boolean>>({})
   const [asc, setAsc] = useState<boolean>(true)
+  const [baseToDelete, setBaseToDelete] = useState<BasesI | null>(null)
+  const [deleting, setDeleting] = useState<boolean>(false)
   const { user } = useAuth()
   const navigate = useNavigate()
 
@@ -129,6 +131,22 @@ const BasesPage = () => {
     return navigate('/asignarNuevaBase')
   }
 
+  const handleDeleteBase = async () => {
+    if (!baseToDelete) return
+
+    setDeleting(true)
+    try {
+      await axios.delete(`${API_URL}/bases/${encodeURIComponent(baseToDelete.VINCULADO)}`)
+      setData(prev => prev.filter(item => item.VINCULADO !== baseToDelete.VINCULADO))
+      setBaseToDelete(null)
+      toast.success('Base eliminada correctamente')
+    } catch (error) {
+      toast.error(getCategoriaErrorMessage(error, 'No fue posible eliminar la base'))
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setVinculado(e.target.value)
   }
@@ -178,6 +196,7 @@ const BasesPage = () => {
               <TableHeaderCell>#</TableHeaderCell>
               <TableHeaderCell>Nombres</TableHeaderCell>
               <TableHeaderCell>N° Cedula</TableHeaderCell>
+              <TableHeaderCell>Empresa</TableHeaderCell>
               <TableHeaderCell onClick={handleSort} className='cursor-pointer hover:text-red-400'>
                 Base Asignada ...
               </TableHeaderCell>
@@ -194,6 +213,11 @@ const BasesPage = () => {
                 <TableCell>{item.Seller.NOMBRES}</TableCell>
                 <TableCell>
                   {item.VINCULADO}
+                </TableCell>
+                <TableCell>
+                  {item.Seller.CCOSTO === '39632'
+                    ? 'Servired'
+                    : item.Seller.CCOSTO ? 'Multired' : 'Sin empresa'}
                 </TableCell>
                 <TableCell>
                   {formatValue(item.BASE)}
@@ -253,7 +277,12 @@ const BasesPage = () => {
                 <TableCell>
                   {
                     user?.sub_process === 'cartera'
-                      ? <Button variant='primary' onClick={handleClick(item.VINCULADO)}>Actualizar</Button>
+                      ? (
+                        <div className='flex gap-2'>
+                          <Button variant='primary' onClick={handleClick(item.VINCULADO)}>Actualizar</Button>
+                          <Button variant='destructive' onClick={() => setBaseToDelete(item)}>Eliminar</Button>
+                        </div>
+                        )
                       : <Button variant='ghost' ></Button>
                   }
                 </TableCell>
@@ -262,6 +291,32 @@ const BasesPage = () => {
           </TableBody>
         </Table>
       </TableRoot>
+      <Dialog open={baseToDelete !== null} onOpenChange={(open) => !deleting && !open && setBaseToDelete(null)}>
+        <DialogContent className='max-w-md'>
+          <DialogHeader>
+            <DialogTitle>Eliminar base</DialogTitle>
+            <DialogDescription>
+              {`¿Está seguro de eliminar la base de ${baseToDelete?.Seller.NOMBRES ?? ''} (${baseToDelete?.VINCULADO ?? ''})? Esta acción no se puede deshacer.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className='mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end'>
+            <DialogClose asChild>
+              <Button type='button' variant='secondary' disabled={deleting}>
+                Cancelar
+              </Button>
+            </DialogClose>
+            <Button
+              type='button'
+              variant='destructive'
+              isLoading={deleting}
+              loadingText='Eliminando...'
+              onClick={() => { handleDeleteBase().catch((error) => console.error(error)) }}
+            >
+              Eliminar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }

@@ -24,7 +24,7 @@ export const getAllBases = async (req: Request, res: Response) => {
   try {
     const result = await Bases.findAll({
       include: {
-        attributes: ['NOMBRES'],
+        attributes: ['NOMBRES', 'CCOSTO'],
         model: Sellers,
         required: true,
       }
@@ -176,6 +176,28 @@ export const crearBase = async (req: Request, res: Response) => {
   } catch (error) {
     console.log(error);
     return res.status(500).json(error)
+  }
+}
+
+export const eliminarBase = async (req: Request, res: Response) => {
+  const vinculado = String(req.params.id ?? '').trim();
+  if (!vinculado) {
+    return res.status(400).json({ message: 'Vinculado inválido' });
+  }
+
+  try {
+    const deletedCount = await Bases.destroy({
+      where: { VINCULADO: vinculado }
+    });
+
+    if (deletedCount === 0) {
+      return res.status(404).json({ message: 'Base no encontrada para el vinculado' });
+    }
+
+    return res.status(200).json({ message: 'Base eliminada correctamente' });
+  } catch (error) {
+    console.error('[Bases] Error en eliminarBase:', error);
+    return res.status(500).json({ message: 'Error al eliminar la base' });
   }
 }
 
