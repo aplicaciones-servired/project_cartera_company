@@ -23,15 +23,14 @@ const generateExcelData = (datos: CarteraI[]): unknown[] => {
       K: 'RECHAZADOS',
       L: 'ACEPTADOS',
       M: 'P CONTEO',
-      N: 'DIGITADOS',
-      O: 'VENTA BNET',
-      P: 'CUADRE WEB',
-      Q: 'ANULADOS',
-      R: 'ZONA',
-      S: 'VALOR RECAUDO',
-      T: 'CATEGORÍA',
-      U: 'DOMINGUEROS',
-      V: 'QUINCENAZOS'
+      N: 'VENTA BNET',
+      O: 'CUADRE WEB',
+      P: 'ANULADOS',
+      Q: 'ZONA',
+      R: 'VALOR RECAUDO',
+      S: 'CATEGORÍA',
+      T: 'DOMINGUEROS',
+      U: 'QUINCENAZOS'
     }
   ]
 
@@ -49,15 +48,14 @@ const generateExcelData = (datos: CarteraI[]): unknown[] => {
     K: it.Rechazados.toString(),
     L: it.Aceptados.toString(),
     M: it.PendientesCont.toString(),
-    N: it.Digitados.toString(),
-    O: it.Vtabnet.toString(),
-    P: it.CuadreWeb.toString(),
-    Q: it.Anulados.toString(),
-    R: it.Zona,
-    S: (it.ValorRecaudo ?? 0).toString(),
-    T: it.Categoria || 'No tiene categoría',
-    U: (it.Domingueros ?? 0).toString(),
-    V: (it.Quincenazos ?? 0).toString()
+    N: it.Vtabnet.toString(),
+    O: it.CuadreWeb.toString(),
+    P: it.Anulados.toString(),
+    Q: it.Zona,
+    R: (it.ValorRecaudo ?? 0).toString(),
+    S: it.Categoria || 'No tiene categoría',
+    T: (it.Domingueros ?? 0).toString(),
+    U: (it.Quincenazos ?? 0).toString()
   }))
 
   return [...titulo, ...headers, ...rows]
@@ -73,8 +71,8 @@ const createExcelFile = (data: unknown[]): void => {
     { width: 10 }, { width: 10 }, { width: 30 }, { width: 10 }, { width: 20 },
     { width: 10 }, { width: 10 }, { width: 20 }, { width: 10 }, { width: 10 },
     { width: 10 }, { width: 10 }, { width: 10 }, { width: 10 }, { width: 10 },
-    { width: 10 }, { width: 10 }, { width: 12 }, { width: 16 }, { width: 20 },
-    { width: 16 }, { width: 16 }
+    { width: 10 }, { width: 12 }, { width: 16 }, { width: 20 }, { width: 16 },
+    { width: 16 }
   ]
 
   hoja['!cols'] = colWidths
