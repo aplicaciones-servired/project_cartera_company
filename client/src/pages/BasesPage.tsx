@@ -275,16 +275,12 @@ const BasesPage = () => {
                   )
                 })}
                 <TableCell>
-                  {
-                    user?.sub_process === 'cartera'
-                      ? (
-                        <div className='flex gap-2'>
-                          <Button variant='primary' onClick={handleClick(item.VINCULADO)}>Actualizar</Button>
-                          <Button variant='destructive' onClick={() => setBaseToDelete(item)}>Eliminar</Button>
-                        </div>
-                        )
-                      : <Button variant='ghost' ></Button>
-                  }
+                  <div className='flex gap-2'>
+                    {user?.sub_process === 'cartera' && (
+                      <Button variant='primary' onClick={handleClick(item.VINCULADO)}>Actualizar</Button>
+                    )}
+                    <Button variant='destructive' onClick={() => setBaseToDelete(item)}>Eliminar</Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
